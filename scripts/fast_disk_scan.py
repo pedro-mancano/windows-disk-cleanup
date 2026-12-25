@@ -83,10 +83,15 @@ def print_fixed_drives() -> list[str]:
                 try:
                     usage = shutil.disk_usage(root)
                     used_pct = (usage.used / usage.total) * 100 if usage.total else 0
+                    rb_path = os.path.join(root, "$RECYCLE.BIN")
+                    rb_bytes = 0
+                    if os.path.exists(rb_path):
+                        rb_bytes, _, _ = dir_size_fast(rb_path, timeout=1.5)
+                    rb_str = f" | RecycleBin: {rb_bytes / 1024**3:.2f} GB" if rb_bytes >= 50 * 1024**2 else ""
                     flag = "  <-- CRITICAL (>90%)" if used_pct >= 90 else ("  <-- HIGH (>85%)" if used_pct >= 85 else "")
                     print(
                         f"  {letter}:  Free: {usage.free / 1024**3:6.1f} GB | "
-                        f"Used: {usage.used / 1024**3:6.1f} / {usage.total / 1024**3:6.1f} GB ({used_pct:5.1f}%){flag}",
+                        f"Used: {usage.used / 1024**3:6.1f} / {usage.total / 1024**3:6.1f} GB ({used_pct:5.1f}%){rb_str}{flag}",
                         flush=True,
                     )
                     drives.append(letter)

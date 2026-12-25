@@ -24,6 +24,9 @@ Always read this skill **before** scanning drives or deleting files when a user 
 3. **Never Break Toolchains, Saves, or Custom Software**:
    - **Rust (`.cargo`)**: Clean only `.cargo\git` and `.cargo\registry` — **never** delete `.cargo\bin`.
    - **Yarn**: Verify global binaries/packages (`Yarn\Data\global`, `bin`) are untouched — clean only `Yarn\Cache`.
+   - **Visual Studio (`C:\ProgramData\Microsoft\VisualStudio\Packages`)**: **NEVER** delete `_Instances`, `_Channels`, or `_bootstrapper` (any `_*` folder). Deleting `_Instances` breaks Visual Studio Installer and `vswhere.exe` (Rust/CMake/Unity). Prefer disabling the download cache inside Visual Studio Installer.
+   - **Active Installers in `%TEMP%`**: Check timestamps before clearing `%LOCALAPPDATA%\Temp` — skip actively growing installer directories (e.g., `CORE-Unity-*`, `unityhub-*`) from the current session.
+   - **Recycle Bin**: Measure `<Drive>:\$RECYCLE.BIN` directly across all fixed drives; do not rely solely on `Shell.Application NameSpace(0xA)`.
    - **Browser caches (Chrome/Edge/Firefox)**: Keep **opt-in / untouched by default** unless the user explicitly asks to clear them. Never touch profiles, bookmarks, passwords, or extensions.
    - **Installers**: Suggest removing **only** well-known, easily re-downloadable official installers (e.g., KiCad, MongoDB Compass, official IDE/SDK setups). Never suggest deleting unknown, portable, patched, or custom installers without explicit user confirmation.
    - **ZIP + Extracted Folder Pairs**: Prefer keeping the `.zip` and removing the redundant extracted folder **only** when verified identical (or confirmed config/log-only changes). If the `.zip` is corrupted/incomplete, keep the intact folder and flag the broken `.zip` for removal instead.

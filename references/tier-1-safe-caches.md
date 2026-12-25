@@ -8,11 +8,14 @@ All paths in this reference are **100% regenerable** (zero loss of source code, 
 
 | Target Path | Typical Bloat | Notes / Guardrails |
 | :--- | :--- | :--- |
-| `%LOCALAPPDATA%\Temp` | 0.5 – 15+ GB | Frequently accumulates huge abandoned extractions from **Visual Studio Installer** (random 8-char folders containing hundreds of `Xamarin.*`/`Microsoft.*` packages), GPU/motherboard `DriverUpd`, `vscode-stable-*`, `bunx-*`, `Roslyn`. Delete contents with `-ErrorAction SilentlyContinue` (in-use files are skipped safely). |
+| `%LOCALAPPDATA%\Temp` | 0.5 – 15+ GB | Frequently accumulates huge abandoned extractions from **Visual Studio Installer** (random 8-char folders containing hundreds of `Xamarin.*`/`Microsoft.*` packages), GPU/motherboard `DriverUpd`, `vscode-stable-*`, `bunx-*`, `Roslyn`. **Guardrail:** check modification timestamps first and **never** delete actively growing installer temp folders (e.g., `CORE-Unity-*`, `unityhub-*`) modified in the current session. Delete stale items with `-ErrorAction SilentlyContinue`. |
+| `C:\Autodesk` | 2 – 8 GB | Self-extraction folder (`WI\`) left behind by Autodesk installers (Fusion/AutoCAD/Inventor). Safe to delete after installation completes. |
+| `C:\ProgramData\Microsoft\VisualStudio\Packages` | 5 – 25 GB | **CRITICAL GUARDRAIL:** Contains **required instance metadata** in `_Instances`, `_Channels`, and `_bootstrapper`. **NEVER clear this entire folder!** Deleting `_Instances` breaks Visual Studio Installer and `vswhere.exe` (Rust/CMake/Unity). Prefer unchecking *"Keep download cache after installation"* inside Visual Studio Installer; if cleaning manually, **strictly exclude all `_*` directories** (`Where-Object { $_.Name -notlike '_*' }`). |
+| `C:\ProgramData\Package Cache` | 1 – 6 GB | **NEVER delete.** Windows MSI repair/uninstall cache. |
 | `C:\Windows\Temp` | 0 – 2 GB | Usually requires Admin for full cleanup; clean user-writable items or note Admin requirement. |
 | `C:\Windows\SoftwareDistribution\Download` | 0.5 – 5 GB | Windows Update download cache. Requires Admin; stop `wuauserv` first if locked. |
 | `%LOCALAPPDATA%\CrashDumps` | 0 – 3 GB | Application crash `.dmp` files. Safe to empty. |
-| Recycle Bin (`0xA`) | Variable | Check total size via `Shell.Application` `NameSpace(0xA)`. Ask before emptying unless user explicitly approves. |
+| Recycle Bin (`$RECYCLE.BIN`) | Variable | **Check `<Drive>:\$RECYCLE.BIN` directly on every fixed drive** (e.g., via Python `os.walk`), not only `Shell.Application NameSpace(0xA)` — the Shell COM API can report `0 GB` even when a secondary drive's `$RECYCLE.BIN` holds gigabytes. Ask before emptying unless explicitly approved. |
 
 ---
 
